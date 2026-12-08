@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+
+book_venv/
+venv/
+env/
+
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.pyo
+
+db_before_*.sqlite3
+
+.vscode/
+.idea/

@@ -1,0 +1,69 @@
+
+{% extends 'users/basic.html' %}
+{% block content %}
+
+<div class="container mt-4 mb-5">
+
+    <h2>{{ movie.name }} - Available Shows</h2>
+    <hr>
+
+    {% if shows %}
+
+        {% regroup shows by screen.theater as theater_groups %}
+
+        {% for group in theater_groups %}
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">{{ group.grouper.name }}</h5>
+                    <small>{{ group.grouper.city }}</small>
+                </div>
+
+                <div class="card-body">
+
+                    {% for show in group.list %}
+
+                        <div class="border rounded p-3 mb-3">
+
+                            <h6>{{ show.screen.name }}</h6>
+
+                            <p class="mb-1">
+                                <strong>Date:</strong>
+                                {{ show.start_time|date:"d M Y" }}
+                            </p>
+
+                            <p class="mb-1">
+                                <strong>Time:</strong>
+                                {{ show.start_time|date:"h:i A" }}
+                            </p>
+
+                            <p class="mb-2">
+                                <strong>Ticket Price:</strong>
+                                ₹{{ show.ticket_price }}
+                            </p>
+
+                            <a href="{% url 'book_seats' show.id %}"
+                               class="btn btn-success">
+                                Select Seats
+                            </a>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="alert alert-info">
+            No upcoming shows are currently available for this movie.
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

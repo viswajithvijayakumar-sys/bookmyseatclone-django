@@ -1,0 +1,81 @@
+
+{% extends 'users/basic.html' %}
+
+{% block content %}
+<div class="container py-5">
+
+    <h2 class="mb-4">My Tickets</h2>
+
+    {% for booking in bookings %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h5>{{ booking.show.movie.name }}</h5>
+
+            <p class="mb-1">
+                <strong>Booking ID:</strong> {{ booking.id }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Theater:</strong>
+                {{ booking.show.screen.theater.name }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Screen:</strong> {{ booking.show.screen.name }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Date:</strong>
+                {{ booking.show.start_time|date:"d M Y" }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Time:</strong>
+                {{ booking.show.start_time|date:"h:i A" }}
+            </p>
+
+            <p class="mb-1">
+                <strong>Seats:</strong>
+                {% for item in booking.booking_seats.all %}
+                    {{ item.show_seat.seat.seat_number }}{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+            </p>
+
+            <p class="mb-3">
+                <strong>Amount:</strong> ₹{{ booking.total_amount }}
+            </p>
+
+            {% if booking.ticket_email.status == 'SENT' %}
+                <span class="badge badge-success">Email Sent</span>
+            {% elif booking.ticket_email.status == 'FAILED' %}
+                <span class="badge badge-danger">Email Failed</span>
+
+                <form method="POST"
+                      action="{% url 'retry_ticket_email' booking.id %}"
+                      class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-warning btn-sm">
+                        Retry Email
+                    </button>
+                </form>
+            {% else %}
+                <span class="badge badge-info">Email Pending</span>
+            {% endif %}
+
+            <a href="{% url 'download_ticket' booking.id %}"
+               class="btn btn-primary btn-sm ml-2">
+                Download PDF Ticket
+            </a>
+
+        </div>
+    </div>
+
+    {% empty %}
+    <div class="alert alert-info">
+        You haven't made any confirmed bookings yet.
+    </div>
+    {% endfor %}
+
+</div>
+{% endblock %}

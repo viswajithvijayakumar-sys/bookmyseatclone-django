@@ -1,0 +1,144 @@
+
+{% extends 'users/basic.html' %}
+{% block content %}
+
+<div class="container mt-4 mb-5">
+
+    <h2>Select Your Seats</h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h4>{{ show.movie.name }}</h4>
+            <p><strong>Theater:</strong> {{ show.screen.theater.name }}</p>
+            <p><strong>Screen:</strong> {{ show.screen.name }}</p>
+            <p><strong>Date:</strong> {{ show.start_time|date:"d M Y" }}</p>
+            <p><strong>Time:</strong> {{ show.start_time|date:"h:i A" }}</p>
+            <p><strong>Ticket Price:</strong> ₹{{ show.ticket_price }}</p>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-3 mb-4">
+        <span><span class="badge bg-success"> </span> Available</span>
+        <span><span class="badge bg-warning"> </span> Your selection</span>
+        <span><span class="badge bg-secondary"> </span> Unavailable</span>
+    </div>
+
+    {% if user_hold %}
+    <div class="alert alert-warning" id="hold-alert">
+        <strong>Your seats are temporarily reserved.</strong>
+        <p class="mb-1">
+            Hold expires at: {{ user_hold.hold_expires_at|date:"h:i:s A" }}
+        </p>
+        <p class="mb-1">
+            Time remaining: <strong id="hold-countdown">Calculating...</strong>
+        </p>
+        <small>Complete the booking before the timer expires.</small>
+    </div>
+    {% endif %}
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="text-center mb-4">
+                <div class="bg-dark text-white rounded p-2 mx-auto"
+                     style="max-width: 350px;">
+                    SCREEN
+                </div>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="row g-3 justify-content-center">
+                    {% for item in seats %}
+                    <div class="col-4 col-sm-3 col-md-2 text-center">
+
+                        {% if item.status == 'AVAILABLE' %}
+                        <label class="border border-success rounded p-3 d-block">
+                            <input type="checkbox" name="seats" value="{{ item.id }}">
+                            <br>{{ item.seat.seat_number }}
+                        </label>
+
+                        {% elif item.status == 'HELD' and item.held_by_id == user.id %}
+                        <label class="border border-warning bg-warning-subtle rounded p-3 d-block">
+                            <input type="checkbox" name="seats" value="{{ item.id }}" checked>
+                            <br>{{ item.seat.seat_number }}
+                        </label>
+
+                        {% else %}
+                        <div class="border border-secondary bg-secondary text-white rounded p-3">
+                            {{ item.seat.seat_number }}
+                        </div>
+                        {% endif %}
+
+                    </div>
+                    {% empty %}
+                    <p>No seats have been configured for this screen.</p>
+                    {% endfor %}
+                </div>
+
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        Reserve Selected Seats
+                    </button>
+                </div>
+            </form>
+
+            {% if user_hold %}
+            <hr>
+            <form method="POST" action="{% url 'checkout' show.id %}"
+                  class="text-center mt-3">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success btn-lg">
+                    Continue to Payment
+                </button>
+            </form>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <p class="text-muted mt-3">
+        Selecting seats temporarily holds them for two minutes.
+        Changing your selection does not extend the original hold time.
+    </p>
+
+</div>
+
+{% if user_hold %}
+<script>
+    const expiryTime = new Date(
+        "{{ user_hold.hold_expires_at|date:'c' }}"
+    ).getTime();
+
+    const countdown = document.getElementById('hold-countdown');
+    const alertBox = document.getElementById('hold-alert');
+
+    function updateCountdown() {
+        const remaining = expiryTime - Date.now();
+
+        if (remaining <= 0) {
+            countdown.textContent = "Expired! Refreshing...";
+            window.location.reload();
+            return;
+        }
+
+        const minutes = Math.floor(remaining / 60000);
+        const seconds = Math.floor((remaining % 60000) / 1000);
+
+        countdown.textContent =
+            String(minutes).padStart(2, '0') + ":" +
+            String(seconds).padStart(2, '0');
+
+        if (remaining <= 30000) {
+            alertBox.classList.remove('alert-warning');
+            alertBox.classList.add('alert-danger');
+        }
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+</script>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,300 @@
+
+{% extends 'users/basic.html' %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Admin Analytics Dashboard</h2>
+
+        <a href="{% url 'admin:index' %}" class="btn btn-secondary">
+            Django Admin
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <form method="GET" class="card card-body shadow-sm mb-4">
+        <div class="row g-3 align-items-end">
+
+            <div class="col-md-3">
+                <label class="form-label">Start Date</label>
+                <input
+                    type="date"
+                    name="start_date"
+                    value="{{ start_date|date:'Y-m-d' }}"
+                    class="form-control"
+                >
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">End Date</label>
+                <input
+                    type="date"
+                    name="end_date"
+                    value="{{ end_date|date:'Y-m-d' }}"
+                    class="form-control"
+                >
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Analytics Period</label>
+                <select name="period" class="form-select">
+                    <option value="daily" {% if period == 'daily' %}selected{% endif %}>Daily</option>
+                    <option value="weekly" {% if period == 'weekly' %}selected{% endif %}>Weekly</option>
+                    <option value="monthly" {% if period == 'monthly' %}selected{% endif %}>Monthly</option>
+                    <option value="yearly" {% if period == 'yearly' %}selected{% endif %}>Yearly</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">
+                    Apply Filters
+                </button>
+            </div>
+
+        </div>
+    </form>
+
+    <!-- Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3 h-100">
+                <h6>Total Revenue</h6>
+                <h3 class="text-success">₹{{ revenue|floatformat:2 }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3 h-100">
+                <h6>Total Bookings</h6>
+                <h3>{{ total_bookings }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3 h-100">
+                <h6>Confirmed Bookings</h6>
+                <h3 class="text-primary">{{ confirmed_count }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3 h-100">
+                <h6>New Users</h6>
+                <h3>{{ new_users }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3 h-100">
+                <h6>Cancelled Bookings</h6>
+                <h3 class="text-danger">{{ cancelled_count }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3 h-100">
+                <h6>Expired Bookings</h6>
+                <h3>{{ expired_count }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3 h-100">
+                <h6>Refunded Payments</h6>
+                <h3>{{ refunded_count }}</h3>
+                <small>₹{{ refunded_amount|floatformat:2 }}</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Revenue Trend -->
+    <div class="card shadow-sm p-3 mb-4">
+        <h4>Revenue Trend</h4>
+
+        {% for item in revenue_trend %}
+            <div class="mb-3">
+
+                <div class="d-flex justify-content-between">
+                    <span>{{ item.label }}</span>
+                    <strong>₹{{ item.total|floatformat:2 }}</strong>
+                </div>
+
+                <div class="progress" style="height: 12px;">
+                    <div
+                        class="progress-bar"
+                        role="progressbar"
+                        style="width: {{ item.bar_width }}%"
+                    ></div>
+                </div>
+
+            </div>
+        {% empty %}
+            <p>No successful payments in this period.</p>
+        {% endfor %}
+    </div>
+
+    <!-- Booking Trend -->
+    <div class="card shadow-sm p-3 mb-4">
+        <h4>Booking Trend</h4>
+
+        {% for item in booking_trend %}
+            <div class="mb-3">
+
+                <div class="d-flex justify-content-between">
+                    <span>{{ item.label }}</span>
+                    <strong>{{ item.total }} bookings</strong>
+                </div>
+
+            </div>
+        {% empty %}
+            <p>No bookings in this period.</p>
+        {% endfor %}
+    </div>
+
+    <!-- Movie and Theater Analytics -->
+    <div class="row g-4">
+
+        <!-- Popular Movies -->
+        <div class="col-md-6">
+            <div class="card shadow-sm p-3 h-100">
+                <h4>Most Booked Movies</h4>
+
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Movie</th>
+                                <th>Bookings</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for movie in popular_movies %}
+                                <tr>
+                                    <td>{{ movie.show__movie__name }}</td>
+                                    <td>{{ movie.total }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="2">No data available</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Theaters -->
+        <div class="col-md-6">
+            <div class="card shadow-sm p-3 h-100">
+                <h4>Top Theaters</h4>
+
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Theater</th>
+                                <th>Bookings</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for theater in top_theaters %}
+                                <tr>
+                                    <td>{{ theater.show__screen__theater__name }}</td>
+                                    <td>{{ theater.total }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="2">No data available</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Theater Occupancy -->
+        <div class="col-md-6">
+            <div class="card shadow-sm p-3 h-100">
+                <h4>Theater Occupancy</h4>
+
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Theater</th>
+                                <th>Booked / Total</th>
+                                <th>Occupancy</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in occupancy %}
+                                <tr>
+                                    <td>{{ item.show__screen__theater__name }}</td>
+                                    <td>{{ item.booked_seats }} / {{ item.total_seats }}</td>
+                                    <td>{{ item.percentage }}%</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="3">No data available</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Peak Booking Hours -->
+        <div class="col-md-6">
+            <div class="card shadow-sm p-3 h-100">
+                <h4>Peak Booking Hours</h4>
+
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Booking Hour</th>
+                                <th>Bookings</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in peak_hours %}
+                                <tr>
+                                    <td>{{ item.hour }}:00</td>
+                                    <td>{{ item.total }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="2">No data available</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CSV Export -->
+    <div class="text-end mt-4">
+        <a
+            href="?start_date={{ start_date|date:'Y-m-d' }}&end_date={{ end_date|date:'Y-m-d' }}&period={{ period }}&export=csv"
+            class="btn btn-success"
+        >
+            Download Booking Report (CSV)
+        </a>
+    </div>
+
+</div>
+{% endblock %}

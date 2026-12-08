@@ -1,0 +1,246 @@
+
+{% extends 'users/basic.html' %}
+{% block content %}
+
+<div class="container mt-4 mb-5">
+
+    <!-- Movie Information -->
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <img src="{{ movie.image.url }}"
+                 class="img-fluid rounded shadow"
+                 alt="{{ movie.name }}">
+        </div>
+
+        <div class="col-md-8">
+
+            <h2>{{ movie.name }}</h2>
+
+            <p>
+                <strong>Average Rating:</strong>
+                {% if movie.average_rating %}
+                    ⭐ {{ movie.average_rating|floatformat:1 }}/5
+                {% else %}
+                    Not rated yet
+                {% endif %}
+            </p>
+
+            <p><strong>Duration:</strong>
+                {{ movie.duration|default:"Not specified" }} minutes
+            </p>
+
+            <p><strong>Certification:</strong>
+                {{ movie.age_certification }}
+            </p>
+
+            <p><strong>Release Date:</strong>
+                {{ movie.release_date|default:"Not specified" }}
+            </p>
+
+            <p><strong>Cast:</strong> {{ movie.cast }}</p>
+
+            <p><strong>Description:</strong></p>
+            <p>{{ movie.description|default:"No description available." }}</p>
+
+            <a href="{% url 'theater_list' movie.id %}"
+               class="btn btn-primary">
+                View Theaters and Shows
+            </a>
+
+        </div>
+    </div>
+
+    <hr class="my-4">
+
+    <!-- Trailer -->
+    <h4>Movie Trailer</h4>
+
+    {% if trailer_embed_url %}
+        <div class="ratio ratio-16x9 mb-4">
+            <iframe
+                src="{{ trailer_embed_url }}"
+                title="{{ movie.name }} trailer"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+            </iframe>
+        </div>
+    {% else %}
+        <p>No trailer available.</p>
+    {% endif %}
+
+    <hr class="my-4">
+
+    <!-- Genres -->
+    <h4>Genres</h4>
+
+    {% for genre in movie.genre.all %}
+        <span class="badge bg-secondary">{{ genre.name }}</span>
+    {% empty %}
+        <p>No genres added.</p>
+    {% endfor %}
+
+    <!-- Languages -->
+    <h4 class="mt-3">Languages</h4>
+
+    {% for language in movie.language.all %}
+        <span class="badge bg-info">{{ language.name }}</span>
+    {% empty %}
+        <p>No languages added.</p>
+    {% endfor %}
+
+    <!-- Additional Posters -->
+    <h4 class="mt-4">Movie Posters</h4>
+
+    <div class="row">
+        {% for poster in movie.posters.all %}
+            <div class="col-md-3 col-6 mb-3">
+                <img src="{{ poster.image.url }}"
+                     class="img-fluid rounded"
+                     alt="Additional {{ movie.name }} poster">
+            </div>
+        {% empty %}
+            <p>No additional posters available.</p>
+        {% endfor %}
+    </div>
+
+    <!-- Cast Members -->
+    <h4 class="mt-4">Cast Members</h4>
+
+    <div class="row">
+        {% for member in movie.cast_members.all %}
+            <div class="col-md-3 col-6 mb-3">
+                {% if member.photo %}
+                    <img src="{{ member.photo.url }}"
+                         class="img-fluid rounded"
+                         alt="{{ member.name }}">
+                {% endif %}
+
+                <h6 class="mt-2">{{ member.name }}</h6>
+                <p>{{ member.role }}</p>
+            </div>
+        {% empty %}
+            <p>No cast members added.</p>
+        {% endfor %}
+    </div>
+
+    <hr class="my-4">
+
+    <!-- Reviews -->
+    <h4>Customer Reviews</h4>
+
+    {% for review in reviews %}
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <h6>
+                    {{ review.user.username }}
+
+                    {% if review.is_verified %}
+                        <span class="badge bg-success">
+                            Verified Viewer
+                        </span>
+                    {% endif %}
+                </h6>
+
+                <p class="mb-1">
+                    ⭐ {{ review.rating }}/5
+                </p>
+
+                <p>{{ review.comment }}</p>
+
+                <small class="text-muted">
+                    {{ review.created_at|date:"d M Y" }}
+                </small>
+
+                {% if user.is_authenticated and user.id != review.user_id %}
+                    <form method="POST"
+                          action="{% url 'report_review' review.id %}"
+                          class="mt-2">
+                        {% csrf_token %}
+                        <input type="text"
+                               name="reason"
+                               class="form-control mb-2"
+                               placeholder="Reason for reporting"
+                               required>
+                        <button type="submit"
+                                class="btn btn-sm btn-outline-danger">
+                            Report Review
+                        </button>
+                    </form>
+                {% endif %}
+
+            </div>
+        </div>
+    {% empty %}
+        <p>No reviews yet. Be the first to review this movie!</p>
+    {% endfor %}
+
+    <!-- Add or Edit Review -->
+    {% if user.is_authenticated and can_review %}
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    {% if existing_review %}
+                        Edit Your Review
+                    {% else %}
+                        Write a Review
+                    {% endif %}
+                </h5>
+            </div>
+
+            <div class="card-body">
+                <form method="POST"
+                      action="{% url 'submit_review' movie.id %}">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Your Rating</label>
+                        <select name="rating"
+                                class="form-select"
+                                required>
+                            <option value="">Select rating</option>
+
+                            {% for value in "12345" %}
+                                <option value="{{ value }}"
+                                    {% if existing_review and existing_review.rating|stringformat:"s" == value %}selected{% endif %}>
+                                    {{ value }} / 5
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Your Review</label>
+                        <textarea name="comment"
+                                  class="form-control"
+                                  rows="4"
+                                  required>{% if existing_review %}{{ existing_review.comment }}{% endif %}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        {% if existing_review %}
+                            Update Review
+                        {% else %}
+                            Submit Review
+                        {% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    {% elif user.is_authenticated %}
+        <div class="alert alert-info mt-3">
+            You can write a review after booking and watching this movie.
+        </div>
+    {% else %}
+        <p class="mt-3">
+            <a href="/login/">Log in</a> to participate in reviews.
+        </p>
+    {% endif %}
+
+</div>
+
+{% endblock %}

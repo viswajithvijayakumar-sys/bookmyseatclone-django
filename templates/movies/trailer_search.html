@@ -1,0 +1,133 @@
+
+{% extends 'users/basic.html' %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h2>YouTube Trailer Search</h2>
+
+    <div class="alert alert-info mt-3">
+        <strong>Movies without trailers:</strong>
+        {{ missing_trailers_count }}
+    </div>
+
+    {% if missing_trailers_count > 0 %}
+        <form method="GET" class="mb-4">
+            <input type="hidden" name="find_missing" value="1">
+            <button type="submit" class="btn btn-warning">
+                Find Missing Trailers
+            </button>
+        </form>
+    {% endif %}
+
+    <p>Select a movie to find its official trailer.</p>
+
+    <form method="GET">
+        <div class="form-group">
+            <label>Select Movie</label>
+
+            <select name="movie" class="form-control" required>
+                <option value="">Choose a movie</option>
+
+                {% for movie in movies %}
+                    <option value="{{ movie.id }}"
+                        {% if selected_movie and selected_movie.id == movie.id %}selected{% endif %}>
+                        {{ movie.name }}
+                        {% if not movie.trailer_url %}
+                            - Trailer Missing
+                        {% else %}
+                            - Trailer Added
+                        {% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Search Trailers
+        </button>
+    </form>
+
+    {% if selected_movie %}
+        <hr>
+        <h4>Results for {{ selected_movie.name }}</h4>
+
+        {% if trailers %}
+            {% for trailer in trailers %}
+                <div class="card p-3 mb-3">
+                    <h5>{{ trailer.title }}</h5>
+                    <p>Channel: {{ trailer.channel }}</p>
+
+                    <a href="{{ trailer.url }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="btn btn-outline-primary">
+                        Watch Trailer
+                    </a>
+
+                    <form method="POST"
+                          action="{% url 'save_trailer' selected_movie.id %}"
+                          class="mt-2">
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="trailer_url"
+                               value="{{ trailer.url }}">
+
+                        <button type="submit" class="btn btn-success">
+                            Save This Trailer
+                        </button>
+                    </form>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No trailers found. Please try again.</p>
+        {% endif %}
+    {% endif %}
+
+    {% if batch_results %}
+        <hr>
+        <h3>Missing Trailer Search Results</h3>
+
+        {% for result in batch_results %}
+            <div class="card p-3 mb-4">
+                <h4>{{ result.movie.name }}</h4>
+
+                {% if result.trailers %}
+                    {% for trailer in result.trailers %}
+                        <div class="border rounded p-3 mb-2">
+                            <h5>{{ trailer.title }}</h5>
+                            <p>Channel: {{ trailer.channel }}</p>
+
+                            <a href="{{ trailer.url }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="btn btn-outline-primary">
+                                Watch Trailer
+                            </a>
+
+                            <form method="POST"
+                                  action="{% url 'save_trailer' result.movie.id %}"
+                                  class="mt-2">
+                                {% csrf_token %}
+
+                                <input type="hidden"
+                                       name="trailer_url"
+                                       value="{{ trailer.url }}">
+
+                                <button type="submit" class="btn btn-success">
+                                    Approve and Save
+                                </button>
+                            </form>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p>No trailers found for this movie.</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+</div>
+{% endblock %}
+

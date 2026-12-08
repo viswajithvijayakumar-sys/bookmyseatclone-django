@@ -1,0 +1,27 @@
+
+{% extends 'users/basic.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    {% if payment.status == 'SUCCESS' %}
+        <h2>Booking Confirmed!</h2>
+        <p>Your payment was successful.</p>
+        <p><strong>Movie:</strong> {{ booking.show.movie.name }}</p>
+        <p><strong>Theater:</strong> {{ booking.show.screen.theater.name }}</p>
+        <p><strong>Screen:</strong> {{ booking.show.screen.name }}</p>
+        <p><strong>Amount:</strong> ₹{{ payment.amount }}</p>
+        <p><strong>Transaction ID:</strong> {{ payment.transaction_id }}</p>
+
+        <h4>Seats</h4>
+        {% for item in booking.booking_seats.all %}
+            <span>{{ item.show_seat.seat.seat_number }}</span>
+        {% endfor %}
+    {% else %}
+        <h2>Payment Not Successful</h2>
+        <p>Status: {{ payment.get_status_display }}</p>
+        <p>{{ payment.failure_reason }}</p>
+    {% endif %}
+
+    <a href="{% url 'movie_list' %}">Browse Movies</a>
+</div>
+{% endblock %}

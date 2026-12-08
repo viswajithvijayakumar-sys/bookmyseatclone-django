@@ -1,0 +1,33 @@
+
+{% extends 'users/basic.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Complete Your Booking</h2>
+
+    <p><strong>Movie:</strong> {{ booking.show.movie.name }}</p>
+    <p><strong>Theater:</strong> {{ booking.show.screen.theater.name }}</p>
+    <p><strong>Screen:</strong> {{ booking.show.screen.name }}</p>
+    <p><strong>Amount:</strong> ₹{{ payment.amount }}</p>
+    <p><strong>Reservation expires:</strong> {{ booking.expires_at }}</p>
+
+    <hr>
+
+    <p><strong>Test payment only</strong> — no real money will be charged.</p>
+
+    <form method="POST" action="{% url 'process_simulated_payment' payment.id %}">
+        {% csrf_token %}
+        <button type="submit" name="decision" value="success">
+            Simulate Successful Payment
+        </button>
+
+        <button type="submit" name="decision" value="failure">
+            Simulate Failed Payment
+        </button>
+
+        <button type="submit" name="decision" value="cancel">
+            Cancel Payment
+        </button>
+    </form>
+</div>
+{% endblock %}
