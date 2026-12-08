@@ -5,3 +5,4 @@ celery[redis]
 reportlab
 qrcode[pil]
 python-dotenv
+google-api-python-client
