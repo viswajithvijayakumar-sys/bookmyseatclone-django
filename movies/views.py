@@ -33,7 +33,7 @@ from django.db.models import Prefetch
 from .models import TicketEmail
 from .ticket_utils import generate_ticket_pdf
 from django.urls import reverse
-from django.db.models import Avg, Count, Min, Q, DecimalField, F
+from django.db.models import Avg, Count, Min, Q, DecimalField, F,Max
 
 
 # -------------------------
