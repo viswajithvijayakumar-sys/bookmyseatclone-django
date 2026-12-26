@@ -7,3 +7,4 @@ reportlab
 qrcode[pil]
 python-dotenv
 google-api-python-client
+whitenoise
