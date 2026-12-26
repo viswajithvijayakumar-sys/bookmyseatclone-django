@@ -5,16 +5,15 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 
 from .forms import UserRegisterForm, UserUpdateForm
-from movies.models import Booking
+from movies.models import Booking,Movie
 
 
 def home(request):
-    if request.user.is_authenticated:
-        if request.user.is_staff:
-            return redirect('admin_dashboard')
-        return redirect('/movies/')
-    return redirect('login')
+    movies = Movie.objects.all()
 
+    return render(request, 'home.html', {
+        'movies': movies
+    })
 
 def register(request):
     if request.method == 'POST':
